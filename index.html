@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Precios - Nail Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Poppins:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+    .title-font { font-family: 'Playfair Display', serif; }
+    
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1) rotate(180deg); }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .sparkle {
+      animation: sparkle 2s ease-in-out infinite;
+    }
+    
+    .float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .glass {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .nail-gradient {
+      background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 50%, #f48fb1 100%);
+    }
+    
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+      height: 24px;
+    }
+    
+    .decoration-card {
+      transition: all 0.3s ease;
+    }
+    
+    .decoration-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(244, 143, 177, 0.3);
+    }
+    
+    .selected-ring {
+      box-shadow: 0 0 0 3px #ec407a, 0 8px 25px rgba(236, 64, 122, 0.4);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto">
+  <div class="min-h-full nail-gradient p-4 md:p-8">
+   <!-- Decorative Elements -->
+   <div class="fixed top-10 left-10 text-pink-300 text-2xl sparkle" style="animation-delay: 0s;">
+    ✦
+   </div>
+   <div class="fixed top-20 right-20 text-pink-200 text-xl sparkle" style="animation-delay: 0.5s;">
+    ✧
+   </div>
+   <div class="fixed bottom-32 left-20 text-pink-300 text-lg sparkle" style="animation-delay: 1s;">
+    ✦
+   </div>
+   <div class="fixed bottom-20 right-10 text-pink-200 text-2xl sparkle" style="animation-delay: 1.5s;">
+    ✧
+   </div>
+   <div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <header class="text-center mb-8">
+     <div class="inline-block float">
+      <span class="text-5xl">💅</span>
+     </div>
+     <h1 id="mainTitle" class="title-font text-4xl md:text-5xl font-bold text-pink-800 mt-4 mb-2">Calculadora de Precios</h1>
+     <p id="subtitle" class="text-pink-600 text-lg font-light tracking-widest">NAIL STUDIO</p>
+     <div class="flex justify-center gap-2 mt-4">
+      <span class="text-pink-400">✦</span> <span class="text-pink-300">✧</span> <span class="text-pink-400">✦</span>
+     </div>
+    </header><!-- Main Calculator -->
+    <div class="glass rounded-3xl p-6 md:p-8 shadow-xl">
+     <!-- Step 1: Technique Selection -->
+     <section class="mb-8">
+      <h2 class="title-font text-2xl font-semibold text-pink-800 mb-4 flex items-center gap-2"><span class="bg-pink-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">1</span> Elige tu Técnica</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <!-- Acrylic with Tip -->
+       <div class="bg-white rounded-2xl p-5 shadow-md cursor-pointer decoration-card technique-card" data-technique="acrylic" onclick="selectTechnique('acrylic')">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="font-semibold text-pink-700 text-lg">Acrílicas con Tip</h3><span class="text-2xl">💎</span>
+        </div>
+        <p class="text-pink-500 text-sm mb-3">Selecciona el largo deseado</p>
+        <div class="grid grid-cols-5 gap-2" id="acrylicLengths">
+         <button onclick="event.stopPropagation(); selectAcrylicLength(1, 40)" class="acrylic-btn bg-pink-50 hover:bg-pink-200 text-pink-700 rounded-lg py-2 text-xs font-medium transition-all">#1<br>
+           S/40</button> <button onclick="event.stopPropagation(); selectAcrylicLength(2, 50)" class="acrylic-btn bg-pink-50 hover:bg-pink-200 text-pink-700 rounded-lg py-2 text-xs font-medium transition-all">#2<br>
+           S/50</button> <button onclick="event.stopPropagation(); selectAcrylicLength(3, 60)" class="acrylic-btn bg-pink-50 hover:bg-pink-200 text-pink-700 rounded-lg py-2 text-xs font-medium transition-all">#3<br>
+           S/60</button> <button onclick="event.stopPropagation(); selectAcrylicLength(4, 70)" class="acrylic-btn bg-pink-50 hover:bg-pink-200 text-pink-700 rounded-lg py-2 text-xs font-medium transition-all">#4<br>
+           S/70</button> <button onclick="event.stopPropagation(); selectAcrylicLength(5, 80)" class="acrylic-btn bg-pink-50 hover:bg-pink-200 text-pink-700 rounded-lg py-2 text-xs font-medium transition-all">#5<br>
+           S/80</button> <button onclick="event.stopPropagation(); selectAcrylicLength(6, 90)" class="acrylic-btn bg-pink-50 hover:bg-pink-200 text-pink-700 rounded-lg py-2 text-xs font-medium transition-all">#6<br>
+           S/90</button> <button onclick="event.stopPropagation(); selectAcrylicLength(7, 100)" class="acrylic-btn bg-pink-50 hover:bg-pink-200 text-pink-700 rounded-lg py-2 text-xs font-medium transition-all">#7<br>
+           S/100</button> <button onclick="event.stopPropagation(); selectAcrylicLength(8, 110)" class="acrylic-btn bg-pink-50 hover:bg-pink-200 text-pink-700 rounded-lg py-2 text-xs font-medium transition-all">#8<br>
+           S/110</button> <button onclick="event.stopPropagation(); selectAcrylicLength(9, 120)" class="acrylic-btn bg-pink-50 hover:bg-pink-200 text-pink-700 rounded-lg py-2 text-xs font-medium transition-all">#9<br>
+           S/120</button> <button onclick="event.stopPropagation(); selectAcrylicLength(10, 130)" class="acrylic-btn bg-pink-50 hover:bg-pink-200 text-pink-700 rounded-lg py-2 text-xs font-medium transition-all">#10<br>
+           S/130</button>
+        </div>
+       </div><!-- Rubber -->
+       <div class="bg-white rounded-2xl p-5 shadow-md cursor-pointer decoration-card technique-card" data-technique="rubber" onclick="selectTechnique('rubber')">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="font-semibold text-pink-700 text-lg">Rubber</h3><span class="text-2xl">🌸</span>
+        </div>
+        <p class="text-pink-600 font-bold text-xl mb-2">S/ 40</p>
+        <p class="text-pink-500 text-sm mb-3">Incluye 1 tono. Tonos adicionales: +S/5 por uña</p>
+        <div class="flex items-center gap-3 mt-3">
+         <label class="text-pink-600 text-sm">Tonos extra:</label> <input type="number" id="rubberTones" min="0" max="10" value="0" onclick="event.stopPropagation()" onchange="updateRubberTones()" class="w-16 px-2 py-1 border border-pink-200 rounded-lg text-center text-pink-700 focus:outline-none focus:ring-2 focus:ring-pink-400"> <span class="text-pink-500 text-sm">uñas</span>
+        </div>
+       </div><!-- Gel Semipermanent -->
+       <div class="bg-white rounded-2xl p-5 shadow-md cursor-pointer decoration-card technique-card" data-technique="gel" onclick="selectTechnique('gel')">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="font-semibold text-pink-700 text-lg">Gel Semipermanente</h3><span class="text-2xl">✨</span>
+        </div>
+        <p class="text-pink-600 font-bold text-xl">S/ 30</p>
+        <p class="text-pink-500 text-sm">Un solo tono</p>
+       </div><!-- Acrylic Bath -->
+       <div class="bg-white rounded-2xl p-5 shadow-md cursor-pointer decoration-card technique-card" data-technique="bath" onclick="selectTechnique('bath')">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="font-semibold text-pink-700 text-lg">Baño de Acrílico</h3><span class="text-2xl">🛁</span>
+        </div>
+        <p class="text-pink-600 font-bold text-xl">S/ 50</p>
+        <p class="text-pink-500 text-sm">+ diseño a elegir</p>
+       </div>
+      </div>
+     </section><!-- Step 2: Decorations -->
+     <section class="mb-8">
+      <h2 class="title-font text-2xl font-semibold text-pink-800 mb-4 flex items-center gap-2"><span class="bg-pink-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">2</span> Decoraciones <span class="text-sm font-normal text-pink-500 ml-2">(precio por uña)</span></h2>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3" id="decorationsGrid">
+       <!-- Decorations will be rendered here -->
+      </div>
+     </section><!-- Step 3: Extras -->
+     <section class="mb-8">
+      <h2 class="title-font text-2xl font-semibold text-pink-800 mb-4 flex items-center gap-2"><span class="bg-pink-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">3</span> Extras</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div class="bg-white rounded-xl p-4 shadow-md">
+        <div class="flex justify-between items-center mb-2">
+         <span class="text-pink-700 font-medium">Reposición de uña</span> <span class="text-pink-600 font-bold">S/ 45</span>
+        </div>
+        <p class="text-pink-400 text-xs mb-3">(pasada su garantía)</p>
+        <div class="flex items-center gap-3">
+         <label class="text-pink-500 text-sm">Cantidad:</label> <input type="number" id="reposicionQty" min="0" max="10" value="0" onchange="calculateTotal()" class="w-16 px-2 py-1 border border-pink-200 rounded-lg text-center text-pink-700 focus:outline-none focus:ring-2 focus:ring-pink-400">
+        </div>
+       </div>
+       <div class="bg-white rounded-xl p-4 shadow-md">
+        <div class="flex justify-between items-center mb-2">
+         <span class="text-pink-700 font-medium">Cambio de forma</span> <span class="text-pink-600 font-bold">S/ 5/uña</span>
+        </div>
+        <p class="text-pink-400 text-xs mb-3">&nbsp;</p>
+        <div class="flex items-center gap-3">
+         <label class="text-pink-500 text-sm">Uñas:</label> <input type="number" id="cambioFormaQty" min="0" max="10" value="0" onchange="calculateTotal()" class="w-16 px-2 py-1 border border-pink-200 rounded-lg text-center text-pink-700 focus:outline-none focus:ring-2 focus:ring-pink-400">
+        </div>
+       </div>
+      </div>
+     </section><!-- Total Section -->
+     <section class="bg-gradient-to-r from-pink-500 to-pink-600 rounded-2xl p-6 text-white shadow-lg">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+       <div>
+        <p class="text-pink-200 text-sm uppercase tracking-wider">Total estimado</p>
+        <p class="title-font text-4xl md:text-5xl font-bold" id="totalPrice">S/ 0.00</p>
+       </div><button onclick="resetCalculator()" class="bg-white text-pink-600 px-6 py-3 rounded-full font-semibold hover:bg-pink-100 transition-all shadow-md flex items-center gap-2"> <span>🔄</span> Nueva Cotización </button>
+      </div><!-- Summary -->
+      <div class="mt-6 pt-4 border-t border-pink-400" id="summary">
+       <p class="text-pink-200 text-sm">Selecciona una técnica para comenzar ✨</p>
+      </div>
+     </section>
+    </div><!-- Footer -->
+    <footer class="text-center mt-8 text-pink-600">
+     <p class="text-sm">💖 Hecho con amor para tu belleza 💖</p>
+    </footer>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      main_title: "Calculadora de Precios",
+      subtitle: "NAIL STUDIO",
+      background_color: "#fce4ec",
+      surface_color: "#ffffff",
+      text_color: "#880e4f",
+      primary_action: "#ec407a",
+      secondary_action: "#f48fb1"
+    };
+
+    // Decorations data
+    const decorations = [
+      { id: 'cristales_peq', name: 'Cristales pequeños', price: 2, emoji: '💎' },
+      { id: 'cristales_med', name: 'Cristales medianos', price: 5, emoji: '💎' },
+      { id: 'cristales_gde', name: 'Cristales grandes', price: 8, emoji: '💎' },
+      { id: 'cristales_full', name: 'Cristales casi/toda uña', price: 15, emoji: '💎' },
+      { id: 'espejo', name: 'Espejo', price: 3, emoji: '🪞' },
+      { id: 'ojo_gato', name: 'Ojo de gato', price: 3, emoji: '🐱' },
+      { id: 'aurora', name: 'Aurora', price: 3, emoji: '🌈' },
+      { id: 'aura', name: 'Aura', price: 5, emoji: '✨' },
+      { id: 'sueter', name: 'Suéter', price: 5, emoji: '🧶' },
+      { id: 'blooming', name: 'Blooming', price: 3, emoji: '🌺' },
+      { id: 'relieves', name: 'Relieves', price: 10, emoji: '🎨' },
+      { id: '3d', name: '3D', price: 10, emoji: '🦋' },
+      { id: 'french', name: 'French', price: 5, emoji: '🤍' },
+      { id: 'perla', name: 'Perla', price: 5, emoji: '🦪' },
+      { id: 'marmol', name: 'Mármol', price: 5, emoji: '🪨' },
+      { id: 'encapsulado', name: 'Encapsulado', price: 10, emoji: '🔮' },
+      { id: 'charms', name: 'Charms', price: 10, emoji: '🎀' },
+      { id: 'polka', name: 'Polka dots', price: 5, emoji: '⚪' },
+      { id: 'mano_alzada', name: 'Mano alzada', price: 10, emoji: '🖌️' },
+      { id: 'hoja_oro', name: 'Hoja de oro', price: 5, emoji: '🌟' },
+      { id: 'cromados', name: 'Cromados', price: 5, emoji: '🪩' },
+      { id: 'hojuelas', name: 'Hojuelas/concha', price: 5, emoji: '🐚' }
+    ];
+
+    // State
+    let selectedTechnique = null;
+    let acrylicLength = null;
+    let acrylicPrice = 0;
+    let rubberExtraTones = 0;
+    let selectedDecorations = {};
+
+    // Initialize decorations grid
+    function initDecorations() {
+      const grid = document.getElementById('decorationsGrid');
+      grid.innerHTML = decorations.map(dec => `
+        <div class="bg-white rounded-xl p-3 shadow-sm decoration-card" id="dec-${dec.id}">
+          <div class="flex justify-between items-start mb-2">
+            <span class="text-lg">${dec.emoji}</span>
+            <span class="text-pink-600 font-bold text-sm">S/${dec.price}</span>
+          </div>
+          <p class="text-pink-700 text-sm font-medium mb-2">${dec.name}</p>
+          <div class="flex items-center gap-2">
+            <label class="text-pink-400 text-xs">Uñas:</label>
+            <input type="number" min="0" max="10" value="0" 
+              onchange="updateDecoration('${dec.id}', ${dec.price}, this.value)"
+              class="w-14 px-2 py-1 border border-pink-200 rounded-lg text-center text-pink-700 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400">
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectTechnique(technique) {
+      selectedTechnique = technique;
+      
+      // Reset technique-specific values
+      if (technique !== 'acrylic') {
+        acrylicLength = null;
+        acrylicPrice = 0;
+        document.querySelectorAll('.acrylic-btn').forEach(btn => {
+          btn.classList.remove('bg-pink-500', 'text-white');
+          btn.classList.add('bg-pink-50', 'text-pink-700');
+        });
+      }
+      if (technique !== 'rubber') {
+        rubberExtraTones = 0;
+        document.getElementById('rubberTones').value = 0;
+      }
+      
+      // Update visual selection
+      document.querySelectorAll('.technique-card').forEach(card => {
+        card.classList.remove('selected-ring');
+      });
+      document.querySelector(`[data-technique="${technique}"]`).classList.add('selected-ring');
+      
+      calculateTotal();
+    }
+
+    function selectAcrylicLength(length, price) {
+      acrylicLength = length;
+      acrylicPrice = price;
+      selectedTechnique = 'acrylic';
+      
+      // Update visual selection
+      document.querySelectorAll('.technique-card').forEach(card => {
+        card.classList.remove('selected-ring');
+      });
+      document.querySelector('[data-technique="acrylic"]').classList.add('selected-ring');
+      
+      document.querySelectorAll('.acrylic-btn').forEach(btn => {
+        btn.classList.remove('bg-pink-500', 'text-white');
+        btn.classList.add('bg-pink-50', 'text-pink-700');
+      });
+      event.target.classList.remove('bg-pink-50', 'text-pink-700');
+      event.target.classList.add('bg-pink-500', 'text-white');
+      
+      calculateTotal();
+    }
+
+    function updateRubberTones() {
+      rubberExtraTones = parseInt(document.getElementById('rubberTones').value) || 0;
+      if (selectedTechnique === 'rubber') {
+        calculateTotal();
+      }
+    }
+
+    function updateDecoration(id, price, quantity) {
+      const qty = parseInt(quantity) || 0;
+      if (qty > 0) {
+        selectedDecorations[id] = { price, quantity: qty, name: decorations.find(d => d.id === id).name };
+        document.getElementById(`dec-${id}`).classList.add('selected-ring');
+      } else {
+        delete selectedDecorations[id];
+        document.getElementById(`dec-${id}`).classList.remove('selected-ring');
+      }
+      calculateTotal();
+    }
+
+    function calculateTotal() {
+      let total = 0;
+      let summaryItems = [];
+      
+      // Base technique price
+      switch (selectedTechnique) {
+        case 'acrylic':
+          if (acrylicPrice > 0) {
+            total += acrylicPrice;
+            summaryItems.push(`Acrílicas #${acrylicLength}: S/${acrylicPrice}`);
+          }
+          break;
+        case 'rubber':
+          total += 40;
+          summaryItems.push('Rubber: S/40');
+          if (rubberExtraTones > 0) {
+            const extraCost = rubberExtraTones * 5;
+            total += extraCost;
+            summaryItems.push(`Tonos extra (${rubberExtraTones} uñas): S/${extraCost}`);
+          }
+          break;
+        case 'gel':
+          total += 30;
+          summaryItems.push('Gel Semipermanente: S/30');
+          break;
+        case 'bath':
+          total += 50;
+          summaryItems.push('Baño de Acrílico: S/50');
+          break;
+      }
+      
+      // Decorations
+      let decoTotal = 0;
+      let decoItems = [];
+      Object.values(selectedDecorations).forEach(dec => {
+        const decCost = dec.price * dec.quantity;
+        decoTotal += decCost;
+        decoItems.push(`${dec.name} (${dec.quantity}): S/${decCost}`);
+      });
+      if (decoTotal > 0) {
+        total += decoTotal;
+        summaryItems.push(`Decoraciones: S/${decoTotal}`);
+      }
+      
+      // Extras
+      const reposicion = parseInt(document.getElementById('reposicionQty').value) || 0;
+      if (reposicion > 0) {
+        const repoCost = reposicion * 45;
+        total += repoCost;
+        summaryItems.push(`Reposición (${reposicion}): S/${repoCost}`);
+      }
+      
+      const cambioForma = parseInt(document.getElementById('cambioFormaQty').value) || 0;
+      if (cambioForma > 0) {
+        const cambioCost = cambioForma * 5;
+        total += cambioCost;
+        summaryItems.push(`Cambio forma (${cambioForma}): S/${cambioCost}`);
+      }
+      
+      // Update display
+      document.getElementById('totalPrice').textContent = `S/ ${total.toFixed(2)}`;
+      
+      const summaryEl = document.getElementById('summary');
+      if (summaryItems.length > 0) {
+        summaryEl.innerHTML = `
+          <p class="text-pink-100 text-sm font-medium mb-2">Resumen:</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-1">
+            ${summaryItems.map(item => `<p class="text-pink-200 text-sm">• ${item}</p>`).join('')}
+          </div>
+        `;
+      } else {
+        summaryEl.innerHTML = '<p class="text-pink-200 text-sm">Selecciona una técnica para comenzar ✨</p>';
+      }
+    }
+
+    function resetCalculator() {
+      selectedTechnique = null;
+      acrylicLength = null;
+      acrylicPrice = 0;
+      rubberExtraTones = 0;
+      selectedDecorations = {};
+      
+      document.querySelectorAll('.technique-card').forEach(card => {
+        card.classList.remove('selected-ring');
+      });
+      document.querySelectorAll('.acrylic-btn').forEach(btn => {
+        btn.classList.remove('bg-pink-500', 'text-white');
+        btn.classList.add('bg-pink-50', 'text-pink-700');
+      });
+      document.getElementById('rubberTones').value = 0;
+      document.getElementById('reposicionQty').value = 0;
+      document.getElementById('cambioFormaQty').value = 0;
+      
+      initDecorations();
+      calculateTotal();
+    }
+
+    // Element SDK integration
+    async function onConfigChange(config) {
+      const mainTitle = document.getElementById('mainTitle');
+      const subtitle = document.getElementById('subtitle');
+      
+      if (mainTitle) mainTitle.textContent = config.main_title || defaultConfig.main_title;
+      if (subtitle) subtitle.textContent = config.subtitle || defaultConfig.subtitle;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => { config.background_color = value; window.elementSdk.setConfig({ background_color: value }); }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (value) => { config.surface_color = value; window.elementSdk.setConfig({ surface_color: value }); }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => { config.text_color = value; window.elementSdk.setConfig({ text_color: value }); }
+          },
+          {
+            get: () => config.primary_action || defaultConfig.primary_action,
+            set: (value) => { config.primary_action = value; window.elementSdk.setConfig({ primary_action: value }); }
+          },
+          {
+            get: () => config.secondary_action || defaultConfig.secondary_action,
+            set: (value) => { config.secondary_action = value; window.elementSdk.setConfig({ secondary_action: value }); }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["main_title", config.main_title || defaultConfig.main_title],
+        ["subtitle", config.subtitle || defaultConfig.subtitle]
+      ]);
+    }
+
+    // Initialize
+    initDecorations();
+    
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d72e00cf3f7b4f6',t:'MTc3MjY0ODIxOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
